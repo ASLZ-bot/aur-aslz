@@ -1,6 +1,6 @@
 pkgbase = dimagent-bin
 	pkgdesc = DimAgent desktop client — AI coding agent
-	pkgver = 0.10.2
+	pkgver = 0.10.3
 	pkgrel = 1
 	url = https://dimagent.cn
 	arch = x86_64
@@ -21,7 +21,7 @@ pkgbase = dimagent-bin
 	conflicts = dimagent
 	options = !debug
 	options = !strip
-	source_x86_64 = dimagent-bin-0.10.2.deb::https://dimcode.echooai.com/updates/stable/linux/x64/DimAgent-0.10.2.deb
-	sha256sums_x86_64 = 36c96e515a1f5226f15892e81500ce20b8920d19794d91b65e921ecef06af56e
+	source_x86_64 = dimagent-bin-0.10.3.deb::https://dimcode.echooai.com/updates/stable/linux/x64/DimAgent-0.10.3.deb
+	sha256sums_x86_64 = 25f996faa459d0f7a407e774ac8a96f07243b0a5bc22543b2613c51c722a240d
 
 pkgname = dimagent-bin
