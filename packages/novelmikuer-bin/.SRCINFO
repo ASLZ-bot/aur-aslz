@@ -2,7 +2,7 @@ pkgbase = novelmikuer-bin
 	pkgdesc = Batch replace and clean novel text (compatible with Legado 3.0 rules)
 	pkgver = 0.1.0fix
 	pkgrel = 1
-	url = https://github.com/AsabaLazy/NovelMikuer
+	url = https://github.com/ASLZ-bot/novelmikuer
 	arch = x86_64
 	license = MIT
 	depends = webkit2gtk-4.1
@@ -13,7 +13,7 @@ pkgbase = novelmikuer-bin
 	conflicts = novel-mikuer
 	options = !debug
 	options = !strip
-	source_x86_64 = novelmikuer-bin-0.1.0fix.deb::https://github.com/AsabaLazy/NovelMikuer/releases/download/v0.1.0fix/NovelMikuer_0.1.0_amd64.deb
+	source_x86_64 = novelmikuer-bin-0.1.0fix.deb::https://github.com/ASLZ-bot/novelmikuer/releases/download/v0.1.0fix/NovelMikuer_0.1.0_amd64.deb
 	sha256sums_x86_64 = 5dbfebf074a26e4f276360383baf3e24611073b9e93c979555de2cc8e70c0640
 
 pkgname = novelmikuer-bin

@@ -4,7 +4,7 @@ English | [简体中文](README_zh.md)
 
 A collection of Arch Linux binary packages maintained by ASLZ.
 
-[![Build Status](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml/badge.svg)](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml)
+[![Build Status](https://github.com/ASLZ-bot/aur-aslz/actions/workflows/aur.yml/badge.svg)](https://github.com/ASLZ-bot/aur-aslz/actions/workflows/aur.yml)
 
 > Automatically checks and syncs upstream releases every hour.
 
@@ -15,13 +15,13 @@ Add the following section to the end of `/etc/pacman.conf`:
 ```ini
 [aslz]
 SigLevel = Optional TrustAll
-Server = https://github.com/AsabaLazy/aur-aslz/releases/download/repo
+Server = https://github.com/ASLZ-bot/aur-aslz/releases/download/repo
 ```
 
 Or run this command in your terminal:
 
 ```bash
-grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/AsabaLazy/aur-aslz/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
+grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/ASLZ-bot/aur-aslz/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
 ```
 
 Refresh the package database:
@@ -42,10 +42,10 @@ Use `sudo pacman -Syy` to force a full database refresh if switching from an old
 | [`astrlink-bin`](https://github.com/Calcium-Ion/AstrLink) | `sudo pacman -S astrlink-bin` |
 | [`dimagent-bin`](https://dimagent.cn) | `sudo pacman -S dimagent-bin` |
 | [`gopeed-bin`](https://github.com/GopeedLab/gopeed) | `sudo pacman -S gopeed-bin` |
-| [`gopeed-fluent-bin`](https://github.com/AsabaLazy/gopeed-fluent) | `sudo pacman -S gopeed-fluent-bin` |
-| [`leinux-bin`](https://github.com/AsabaLazy/leinux) | `sudo pacman -S leinux-bin` |
+| [`gopeed-fluent-bin`](https://github.com/ASLZ-bot/gopeed-fluent) | `sudo pacman -S gopeed-fluent-bin` |
+| [`leinux-bin`](https://github.com/ASLZ-bot/leinux) | `sudo pacman -S leinux-bin` |
 | [`magpie-bin`](https://github.com/yetone/magpie) | `sudo pacman -S magpie-bin` |
-| [`novelmikuer-bin`](https://github.com/AsabaLazy/NovelMikuer) | `sudo pacman -S novelmikuer-bin` |
+| [`novelmikuer-bin`](https://github.com/ASLZ-bot/novelmikuer) | `sudo pacman -S novelmikuer-bin` |
 
 ## Q&A
 

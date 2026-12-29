@@ -2,7 +2,7 @@ pkgbase = gopeed-fluent-bin
 	pkgdesc = High speed downloader with Fluent UI (official prebuilt binary)
 	pkgver = 2.0.0
 	pkgrel = 1
-	url = https://github.com/AsabaLazy/gopeed-fluent
+	url = https://github.com/ASLZ-bot/gopeed-fluent
 	arch = x86_64
 	license = GPL-3.0-only
 	depends = gtk3
@@ -15,7 +15,7 @@ pkgbase = gopeed-fluent-bin
 	conflicts = gopeed-fluent
 	options = !debug
 	options = !strip
-	source_x86_64 = gopeed-fluent-bin-2.0.0.deb::https://github.com/AsabaLazy/gopeed-fluent/releases/download/v2.0.0/Gopeed_Fluent_2.0.0_linux_amd64.deb
+	source_x86_64 = gopeed-fluent-bin-2.0.0.deb::https://github.com/ASLZ-bot/gopeed-fluent/releases/download/v2.0.0/Gopeed_Fluent_2.0.0_linux_amd64.deb
 	sha256sums_x86_64 = 7a65b90906a6768e56789f3c42f6b88d4b82d09131ba98088b22e1030a59f3b2
 
 pkgname = gopeed-fluent-bin
