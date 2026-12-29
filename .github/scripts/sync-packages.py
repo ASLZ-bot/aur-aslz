@@ -27,7 +27,7 @@ BY_URL_DIR = SRCDEST_DIR / ".by-url"
 REPO_DIR = PACKAGES_DIR / "repo"
 README_FILES = (Path("README.md"), Path("README_zh.md"))
 
-DEFAULT_REPO = "AsabaLazy/aur-aslz"
+DEFAULT_REPO = "ASLZ-bot/aur-aslz"
 DOCKER_IMAGE = "archlinux:base-devel"
 HTTP_TIMEOUT = 45
 READ_CHUNK = 1024 * 1024  # 1 MiB
