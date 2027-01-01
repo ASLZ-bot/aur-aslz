@@ -1,6 +1,6 @@
 # Maintainer: Calcium-Ion <https://github.com/Calcium-Ion/AstrLink>
 pkgname=astrlink-bin
-pkgver=0.4.0
+pkgver=0.4.4
 pkgrel=1
 pkgdesc="AI API Gateway & Desktop Client"
 arch=('x86_64')
@@ -10,8 +10,8 @@ depends=('webkit2gtk-4.1' 'libayatana-appindicator' 'librsvg' 'hicolor-icon-them
 provides=('astrlink')
 conflicts=('astrlink')
 options=('!debug' '!strip')
-source_x86_64=("${pkgname}-${pkgver}.deb::https://github.com/Calcium-Ion/AstrLink/releases/download/v0.4.0/astrlink_0.4.0_amd64.deb")
-sha256sums_x86_64=('9e51895bedd2e5b88a666483f00dc02682e2729d9bbd4e2f7451e19d4043168d')
+source_x86_64=("${pkgname}-${pkgver}.deb::https://github.com/Calcium-Ion/AstrLink/releases/download/v0.4.4/astrlink_0.4.4_amd64.deb")
+sha256sums_x86_64=('9f7e1050f79d53ae2bae360e25de69caeba9f1bb7641aa0b7c87ba20993ef20e')
 
 package() {
   bsdtar -xf data.tar.* -C "${pkgdir}"

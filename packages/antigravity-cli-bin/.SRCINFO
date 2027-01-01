@@ -1,6 +1,6 @@
 pkgbase = antigravity-cli-bin
 	pkgdesc = Google's agentic development platform (CLI companion)
-	pkgver = 1.6.5
+	pkgver = 1.6.7
 	pkgrel = 1
 	url = https://antigravity.google
 	arch = x86_64
@@ -13,7 +13,7 @@ pkgbase = antigravity-cli-bin
 	conflicts = agy
 	options = !debug
 	options = !strip
-	source_x86_64 = antigravity-cli-bin-1.6.5.tar.gz::https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.5/agy_cli_linux_x64.tar.gz
-	sha256sums_x86_64 = 308f1921e3148e6bd0a3414c033b2e131eca530016c633bb3a0283c7c2d5130b
+	source_x86_64 = antigravity-cli-bin-1.6.7.tar.gz::https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.7/agy_cli_linux_x64.tar.gz
+	sha256sums_x86_64 = 5b977614001ccb9463753b89073c78ad2a38cb1f28f411512f9f1764e8d7f597
 
 pkgname = antigravity-cli-bin
