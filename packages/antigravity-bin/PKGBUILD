@@ -2,7 +2,7 @@
 
 pkgname=antigravity-bin
 pkgver=2.43.1
-pkgrel=1
+pkgrel=2
 # execution_id from the official /releases feed
 _build=4643048328658944
 _feed_url='https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases'
@@ -12,7 +12,8 @@ arch=('x86_64')
 url='https://antigravity.google/'
 license=('LicenseRef-Google-Antigravity')
 provides=('antigravity')
-conflicts=('antigravity')
+conflicts=('antigravity' 'antigravity-hans-bin')
+replaces=('antigravity-hans-bin')
 depends=('alsa-lib'
          'at-spi2-core'
          'cairo'
@@ -49,12 +50,12 @@ package() {
   cp -a Antigravity-*/ "${pkgdir}/opt/antigravity"
 
   install -d "${pkgdir}/usr/bin"
-  ln -s /opt/antigravity/antigravity "${pkgdir}/usr/bin/antigravity"
+  ln -s /opt/antigravity/antigravity-app "${pkgdir}/usr/bin/antigravity"
 
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   ln -s /opt/antigravity/LICENSE.electron.txt "${pkgdir}/usr/share/licenses/${pkgname}/"
   ln -s /opt/antigravity/LICENSES.chromium.html "${pkgdir}/usr/share/licenses/${pkgname}/"
 
-  install -Dm644 antigravity.desktop "${pkgdir}/usr/share/applications/antigravity.desktop"
+  install -Dm644 antigravity.desktop "${pkgdir}/usr/share/applications/antigravity-app.desktop"
   install -Dm644 antigravity.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/antigravity.png"
 }

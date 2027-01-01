@@ -38,7 +38,6 @@ sudo pacman -Sy
 | :--- | :--- |
 | [`antigravity-bin`](https://antigravity.google/) | `sudo pacman -S antigravity-bin` |
 | [`antigravity-cli-bin`](https://github.com/google-antigravity/antigravity-cli) | `sudo pacman -S antigravity-cli-bin` |
-| [`antigravity-hans-bin`](https://github.com/yuexps/Antigravity-Hans) | `sudo pacman -S antigravity-hans-bin` |
 | [`astrlink-bin`](https://github.com/Calcium-Ion/AstrLink) | `sudo pacman -S astrlink-bin` |
 | [`dimagent-bin`](https://dimagent.cn) | `sudo pacman -S dimagent-bin` |
 | [`gopeed-bin`](https://github.com/GopeedLab/gopeed) | `sudo pacman -S gopeed-bin` |

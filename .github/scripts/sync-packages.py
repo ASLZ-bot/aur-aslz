@@ -42,7 +42,6 @@ REQUIRED_DB_ASSETS = frozenset({"aslz.db", "aslz.db.tar.gz", "aslz.files", "aslz
 
 GH_RELEASE_URL_RE = re.compile(r"^https://github\.com/([^/]+/[^/]+)/releases/download/[^/]+/(.+)$")
 GH_ARCHIVE_URL_RE = re.compile(r"^https://github\.com/([^/]+/[^/]+)/archive/[0-9a-f]{40}\.tar\.gz$")
-GH_RAW_COMMIT_URL_RE = re.compile(r"^https://raw\.githubusercontent\.com/([^/]+/[^/]+)/[0-9a-f]{40}/(.+)$")
 ASSET_VER_TOKEN_RE = re.compile(
     r"v?\d+\.\d+[0-9A-Za-z._-]*?(?=[._-](?:linux|amd64|x86_64|x64)|\.(?:deb|tar\.|AppImage|zip))"
 )
@@ -74,8 +73,6 @@ class FeedReleaseSpec:
     feed_url: str
     manifest_url: str | None
     download_tpl: str
-    overlay_repo: str | None = None
-    overlay_path: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,9 +118,7 @@ class PendingUpdate:
     detail: str
     # Fields used during Phase 2 finalization
     url: str = ""
-    overlay_url: str | None = None
     build: str | None = None
-    hans_commit: str | None = None
     rebuild: bool = False
     commit: str | None = None
     corever: str | None = None
@@ -142,7 +137,6 @@ class RepoState:
 @dataclass(slots=True)
 class GitHubBatch:
     releases: dict[str, dict[str, Any] | None]
-    overlays: dict[tuple[str, str], str | None]
     repo_assets: set[str] | None
 
 
@@ -539,12 +533,7 @@ def discover_package(pb: Pkgbuild) -> PackageSpec | None:
     if feed_url := pb.get("_feed_url"):
         cur_build = pb.get("_build") or ""
         tpl = primary.replace(f"{cur_ver}-{cur_build}", "{version}-{build}", 1)
-        overlay_repo = overlay_path = None
-        for u in urls[1:]:
-            if raw_m := GH_RAW_COMMIT_URL_RE.match(u):
-                overlay_repo, overlay_path = raw_m.group(1), raw_m.group(2)
-                break
-        return FeedReleaseSpec(pb.name, feed_url, pb.get("_manifest_url"), tpl, overlay_repo, overlay_path)
+        return FeedReleaseSpec(pb.name, feed_url, pb.get("_manifest_url"), tpl)
 
     if manifest_url := pb.get("_manifest_url"):
         tpl = primary.replace(cur_ver, "{version}", 1)
@@ -616,19 +605,12 @@ def batch_fetch_github(
     repo: str,
     entries: list[tuple[Pkgbuild, PackageSpec]],
 ) -> GitHubBatch:
-    """Fetch all GitHub latest releases (with asset digests), overlay commits, and repo release assets in 1 GraphQL call."""
-    empty = GitHubBatch(releases={}, overlays={}, repo_assets=None)
+    """Fetch all GitHub latest releases (with asset digests) and repo release assets in 1 GraphQL call."""
+    empty = GitHubBatch(releases={}, repo_assets=None)
     if not github_token():
         return empty
 
     gh_upstreams = sorted({spec.upstream for _, spec in entries if isinstance(spec, GithubReleaseSpec)})
-    overlay_targets = sorted(
-        {
-            (spec.overlay_repo, spec.overlay_path)
-            for _, spec in entries
-            if isinstance(spec, FeedReleaseSpec) and spec.overlay_repo and spec.overlay_path
-        }
-    )
 
     fields: list[str] = []
     rel_aliases: dict[str, str] = {}
@@ -641,19 +623,6 @@ def batch_fetch_github(
                 f'{alias}: repository(owner: "{owner}", name: "{name}") {{ '
                 f"latestRelease {{ tagName releaseAssets(first: 100) {{ pageInfo {{ hasNextPage }} "
                 f"nodes {{ name downloadUrl digest }} }} }} }}"
-            )
-
-    ov_aliases: dict[str, tuple[str, str]] = {}
-    for idx, (ov_repo, ov_path) in enumerate(overlay_targets):
-        if pair := _split_repo(ov_repo):
-            alias = f"ov_{idx}"
-            ov_aliases[alias] = (ov_repo, ov_path)
-            owner, name = pair
-            path_lit = json.dumps(ov_path)
-            fields.append(
-                f'{alias}: repository(owner: "{owner}", name: "{name}") {{ '
-                f"defaultBranchRef {{ target {{ ... on Commit {{ "
-                f"history(first: 1, path: {path_lit}) {{ nodes {{ oid }} }} }} }} }} }}"
             )
 
     has_self = False
@@ -708,17 +677,6 @@ def batch_fetch_github(
             ],
         }
 
-    overlays: dict[tuple[str, str], str | None] = {}
-    for alias, key in ov_aliases.items():
-        node = data.get(alias)
-        if not isinstance(node, dict):
-            continue
-        branch = node.get("defaultBranchRef") or {}
-        target = branch.get("target") or {}
-        nodes = (target.get("history") or {}).get("nodes") or []
-        if nodes and isinstance(nodes[0], dict) and nodes[0].get("oid"):
-            overlays[key] = str(nodes[0]["oid"])
-
     repo_assets: set[str] | None = None
     if has_self and "selfRepo" in data and isinstance(data["selfRepo"], dict):
         rel = data["selfRepo"].get("release")
@@ -733,7 +691,7 @@ def batch_fetch_github(
                     if isinstance(a, dict) and a.get("name")
                 }
 
-    return GitHubBatch(releases=releases, overlays=overlays, repo_assets=repo_assets)
+    return GitHubBatch(releases=releases, repo_assets=repo_assets)
 
 
 def get_release_assets_rest(repo: str) -> set[str]:
@@ -785,20 +743,6 @@ def resolve_feed_release(feed_url: str, manifest_url: str | None) -> tuple[str, 
         return max(candidates, key=lambda item: version_key(item[0]))
 
     return once(f"feed:{feed_url}:{manifest_url}", _probe)
-
-
-def resolve_overlay_commit(repo: str, path: str, batch: GitHubBatch) -> str:
-    if cached := batch.overlays.get((repo, path)):
-        return cached
-
-    def _probe() -> str:
-        encoded_path = urllib.parse.quote(path, safe="/")
-        commits = fetch_json(f"https://api.github.com/repos/{repo}/commits?path={encoded_path}&per_page=1")
-        if isinstance(commits, list) and commits:
-            return str(commits[0]["sha"])
-        raise RuntimeError(f"path {path!r} not found in {repo} commit history")
-
-    return once(f"overlay:{repo}:{path}", _probe)
 
 
 def resolve_github_sha256_fast(asset: dict[str, Any], upstream: str, tag: str) -> str | None:
@@ -866,29 +810,18 @@ def plan_github(pkg: GithubReleaseSpec, pb: Pkgbuild, force: bool, batch: GitHub
     )
 
 
-def plan_feed(pkg: FeedReleaseSpec, pb: Pkgbuild, force: bool, batch: GitHubBatch) -> SyncResult | PendingUpdate:
+def plan_feed(pkg: FeedReleaseSpec, pb: Pkgbuild, force: bool) -> SyncResult | PendingUpdate:
     version, build = resolve_feed_release(pkg.feed_url, pkg.manifest_url)
     cur_ver = pb.get("pkgver")
     if cur_ver and version_key(version) < version_key(cur_ver):
         return SyncResult(pkg.name, "SKIP", f"upstream {version} < {cur_ver}")
 
-    hans_commit = (
-        resolve_overlay_commit(pkg.overlay_repo, pkg.overlay_path, batch)
-        if pkg.overlay_repo and pkg.overlay_path
-        else None
-    )
-    overlay_changed = bool(hans_commit and pb.get("_hans_commit") != hans_commit)
-    rebuild = cur_ver == version and (pb.get("_build") != build or overlay_changed)
+    rebuild = cur_ver == version and pb.get("_build") != build
 
     if not force and cur_ver == version and not rebuild:
         return SyncResult(pkg.name, "OK", f"{version} ({build})")
 
     url = pkg.download_tpl.format(version=version, build=build)
-    overlay_url = (
-        f"https://raw.githubusercontent.com/{pkg.overlay_repo}/{hans_commit}/{pkg.overlay_path}"
-        if hans_commit and pkg.overlay_repo and pkg.overlay_path
-        else None
-    )
     return PendingUpdate(
         pb=pb,
         kind="feed",
@@ -896,9 +829,7 @@ def plan_feed(pkg: FeedReleaseSpec, pb: Pkgbuild, force: bool, batch: GitHubBatc
         planned_rel=pb.next_pkgrel(version, bump_pkgrel=rebuild),
         detail=f"{cur_ver} -> {version} ({build})",
         url=url,
-        overlay_url=overlay_url,
         build=build,
-        hans_commit=hans_commit,
         rebuild=rebuild,
     )
 
@@ -1012,7 +943,7 @@ def plan_entry(entry: tuple[Pkgbuild, PackageSpec], force: bool, batch: GitHubBa
             case GithubReleaseSpec():
                 return plan_github(spec, pb, force, batch)
             case FeedReleaseSpec():
-                return plan_feed(spec, pb, force, batch)
+                return plan_feed(spec, pb, force)
             case ManifestReleaseSpec():
                 return plan_manifest(spec, pb, force)
             case CommitHybridSpec():
@@ -1026,25 +957,12 @@ def finalize_pending(item: PendingUpdate) -> SyncResult:
     pb = item.pb
     try:
         if item.kind == "feed":
-            if item.overlay_url:
-                with ThreadPoolExecutor(max_workers=2) as pool:
-                    main_fut = pool.submit(download_url_cached, item.url)
-                    ov_fut = pool.submit(download_url_cached, item.overlay_url)
-                    _, main_sum = main_fut.result()
-                    _, overlay_sum = ov_fut.result()
-            else:
-                _, main_sum = download_url_cached(item.url)
-                overlay_sum = None
-
+            _, main_sum = download_url_cached(item.url)
             pb.set_version(item.planned_ver, bump_pkgrel=item.rebuild)
             if item.build:
                 pb.set_var("_build", item.build)
             pb.set_url(item.url)
-            if item.hans_commit and overlay_sum is not None:
-                pb.set_var("_hans_commit", item.hans_commit)
-                pb.set_all_sums(main_sum, overlay_sum)
-            else:
-                pb.set_primary_sum(main_sum)
+            pb.set_primary_sum(main_sum)
             pb.save()
             return SyncResult(pb.name, "UPDATE", item.detail)
 

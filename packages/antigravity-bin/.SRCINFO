@@ -1,7 +1,7 @@
 pkgbase = antigravity-bin
 	pkgdesc = Google Antigravity agentic development platform (prebuilt desktop client)
 	pkgver = 2.43.1
-	pkgrel = 1
+	pkgrel = 2
 	url = https://antigravity.google/
 	arch = x86_64
 	license = LicenseRef-Google-Antigravity
@@ -30,6 +30,8 @@ pkgbase = antigravity-bin
 	depends = systemd-libs
 	provides = antigravity
 	conflicts = antigravity
+	conflicts = antigravity-hans-bin
+	replaces = antigravity-hans-bin
 	options = !debug
 	options = !strip
 	source = antigravity.desktop

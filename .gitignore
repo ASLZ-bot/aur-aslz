@@ -12,7 +12,6 @@ packages/*/magpie-*
 packages/*/AstrLink*
 packages/*/acc-gw.router.*
 packages/*/ipdatacloud_country.xdb*
-packages/*/antigravity-hans-overlay-*.js
 
 # Python cache
 __pycache__/
